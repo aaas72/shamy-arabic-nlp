@@ -2,6 +2,7 @@
 Pure Python. Trained on a small built-in seed corpus by default; retrain with your own data."""
 import json
 import math
+import re
 from typing import Optional
 from collections import Counter, defaultdict
 
@@ -9,6 +10,7 @@ from .normalize import normalize
 from ._corpus import TRAIN
 
 DIALECTS = ("MSA", "EGY", "GLF", "LEV", "MAG")
+_ARABIC_LETTER = re.compile(r"[\u0621-\u064A\u0671-\u06D3\u06EE-\u06EF\u06FA-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]")
 
 
 def _features(text, n_range=(2, 4)):
@@ -121,7 +123,7 @@ def default_classifier() -> DialectClassifier:
 def predict_dialect(text: str) -> Optional[str]:
     """Predict one of MSA, EGY, GLF, LEV, MAG using the built-in toy baseline.
 
-    Returns None if text is empty or only whitespace."""
-    if not text.strip():
+    Returns None if text has no Arabic letters (empty, whitespace, digits, Latin text, or punctuation)."""
+    if not text.strip() or not _ARABIC_LETTER.search(text):
         return None
     return default_classifier().predict(text)

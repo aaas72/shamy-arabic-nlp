@@ -134,6 +134,11 @@ def test_classifier_known_sentences():
 def test_predict_dialect_blank_returns_none(text):
     assert predict_dialect(text) is None
 
+
+@pytest.mark.parametrize("text", ["12345", "hello world", "؟؟؟", "...", "،؛", "123 abc !!"])
+def test_predict_dialect_without_arabic_letters_returns_none(text):
+    assert predict_dialect(text) is None
+
 def test_proba_and_save_load(tmp_path):
     clf = DialectClassifier().fit(TRAIN)
     p = clf.predict_proba("انا مش عارف ايه ده")
